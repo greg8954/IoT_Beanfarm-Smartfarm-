@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강낭콩팜</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #203d32;
+    --leaf: #216348;
+    --line: #d8e1d5
+  }
+
+  * {
+    box-sizing: border-box
+  }
+
+  body {
+    margin: 0;
+    background: #f1f3eb;
+    color: var(--ink);
+    font: 16px/1.55 system-ui, "Malgun Gothic", sans-serif
+  }
+
+  main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 28px clamp(12px, 3vw, 36px) 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px
+  }
+
+  header, section {
+    border-radius: 18px;
+    padding: clamp(18px, 3vw, 30px)
+  }
+
+  header {
+    grid-column: 1/-1;
+    background: linear-gradient(112deg, #173f30, #285d42);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 0;
+    letter-spacing: -.055em
+  }
+
+  #status {
+    margin: 0;
+    padding: 6px 14px;
+    border: 1px solid #90ad98;
+    border-radius: 22px;
+    font-size: 14px;
+    color: #eef5df
+  }
+
+  section {
+    background: #fffefa;
+    border: 1px solid var(--line);
+    min-width: 0
+  }
+
+  section:first-of-type, section:last-of-type {
+    grid-column: 1/-1
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 0 0 18px;
+    letter-spacing: -.035em
+  }
+
+  h3 {
+    font-size: 18px;
+    margin: 26px 0 4px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px
+  }
+
+  #sensors {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px
+  }
+
+  .metric {
+    --size: clamp(21px, 3vw, 32px);
+    background: #edf3e8;
+    border-radius: 12px;
+    padding: 14px;
+    color: #43604d
+  }
+
+  .metric strong {
+    display: block;
+    color: var(--ink);
+    font-size: var(--size);
+    font-variant-numeric: tabular-nums
+  }
+
+  .metric small {
+    font-weight: 500;
+    font-size: 13px;
+    margin-left: 5px
+  }
+
+  .metric small:empty {
+    display: none
+  }
+
+  .metric strong.waiting {
+    color: #46614f;
+    font-size: clamp(18px, 2.5vw, 26px);
+    line-height: calc(1.55 * var(--size));
+    word-break: keep-all
+  }
+
+  button, input {
+    font: inherit;
+    border-radius: 8px;
+    border: 1px solid #bcccbc
+  }
+
+  button {
+    cursor: pointer;
+    padding: 7px 12px;
+    background: #f5f7f1;
+    color: var(--ink)
+  }
+
+  button:hover {
+    background: #e1ebdb
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid #a76b21;
+    outline-offset: 2px
+  }
+
+  button[aria-pressed=true], form button {
+    background: var(--leaf);
+    color: white
+  }
+
+  form button:hover {
+    background: #174a35
+  }
+
+  #devices p {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 90px 60px;
+    gap: 4px 6px;
+    border-top: 1px solid var(--line);
+    margin: 14px 0 0;
+    padding-top: 14px
+  }
+
+  #devices span {
+    grid-column: 1/-1
+  }
+
+  #sampling {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 12px 24px;
+    margin-top: 14px
+  }
+
+  #sampling p {
+    display: grid;
+    grid-template-columns: 76px max-content max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    margin: 0
+  }
+
+  #devices span, #sampling span {
+    font-size: 13px;
+    color: #536755;
+    word-break: keep-all;
+    overflow-wrap: anywhere
+  }
+
+  #sampling span:empty {
+    display: none
+  }
+
+  @media(max-width:360px) {
+    #sampling p {
+      grid-template-columns: 1fr max-content max-content
+    }
+
+    #sampling span {
+      grid-column: 1/-1
+    }
+  }
+
+  fieldset label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px
+  }
+
+  input {
+    padding: 5px 8px;
+    background: white;
+    color: var(--ink)
+  }
+
+  input[type=number] {
+    width: 75px
+  }
+
+  output {
+    display: block;
+    color: #49614e;
+    font-size: 14px
+  }
+
+  output:not(:empty) {
+    margin-top: 10px
+  }
+
+  svg {
+    max-width: 100%;
+    display: block
+  }
+
+  #tracks small {
+    color: #586e60
+  }
+
+  @media(max-width:720px) {
+    main {
+      grid-template-columns: 1fr
+    }
+
+    #sensors {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    .metric:last-child {
+      grid-column: 1/-1
+    }
+
+    header {
+      align-items: flex-start
+    }
+  }
+
+  .chart {
+    position: relative;
+    margin-top: 18px
+  }
+
+  .chartTitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 15px;
+    min-height: 34px
+  }
+
+  .chartTitle b {
+    color: #166859
+  }
+
+  .chartTitle button {
+    font-size: 13px;
+    padding: 5px 9px;
+    white-space: nowrap
+  }
+
+  .chart svg {
+    width: 100%;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+    outline-offset: 2px
+  }
+
+  .chart svg:focus-visible {
+    outline: 2px solid var(--leaf)
+  }
+
+  .chart svg[data-dragging] {
+    cursor: grabbing
+  }
+
+  .chart svg * {
+    pointer-events: none
+  }
+
+  .chartTip {
+    position: absolute;
+    top: 48px;
+    z-index: 1;
+    pointer-events: none;
+    width: max-content;
+    max-width: 100%;
+    background: #173d32;
+    color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px #102b2826;
+    padding: 8px 11px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums
+  }
+
+  .chartTip time {
+    font-size: 12px;
+    color: #c3dfcf
+  }
+
+  .chartTip div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px
+  }
+
+  .chartTip span {
+    color: #e2efe7
+  }
+
+  .chartTip strong {
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    color: #fff1c9;
+    background: #725524
+  }
+
+  .chartTip strong[data-state="on"] {
+    background: #bef4c9;
+    color: #13492d
+  }
+
+  .chartTip strong[data-state="off"] {
+    background: #dde5e3;
+    color: #354842
+  }
+
+  #dailyHelp, .legend {
+    font-size: 14px;
+    color: #526856;
+    margin: 10px 0;
+    word-break: keep-all
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 18px
+  }
+
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    border-top: 3px solid #24756b;
+    vertical-align: middle;
+    margin-right: 6px
+  }
+
+  .legend .stateKey::before {
+    border-color: #70448c
+  }
+
+  .legend .limitKey::before {
+    border-top: 2px dashed #ba7836
+  }
+
+  .legend .mockKey::before {
+    border-top: 2px dashed #70448c
+  }
+</style>
+
+<main>
+  <header>
+    <h1>강낭콩팜</h1>
+    <p id="status"></p>
+  </header>
+  <section>
+    <h2>센서 측정값</h2>
+    <div id="sensors"></div>
+    <details>
+      <summary>센서 측정 중지·재개</summary>
+      <div id="sampling"></div>
+    </details>
+  </section>
+  <section>
+    <h2>장치 제어</h2>
+    <button data-mode="manual" onclick="send('mode',{mode:'manual'})">수동 모드</button>
+    <button data-mode="auto" onclick="send('mode',{mode:'auto'})">자동 모드</button>
+    <div id="devices"></div>
+    <output id="message" aria-live="polite"></output>
+  </section>
+  <script>
+    // 수동 출력 제어와 센서별 측정 중지·재개
+    const labels = {
+      pump: '급수 펌프',
+      fan: '환기 팬',
+      led: '생장 조명'
+    };
+    for (const [target, name] of Object.entries(labels)) {
+      const row = document.createElement('p'),
+        title = document.createElement('b');
+      title.textContent = name;
+      row.append(title);
+      for (const value of [true, false]) {
+        const b = document.createElement('button');
+        b.textContent = value ? (target === 'pump' ? '2초 급수' : '켜기') : '끄기';
+        b.onclick = () => send('commands', {
+          target,
+          value
+        });
+        row.append(b);
+      }
+      const result = document.createElement('span');
+      result.id = target;
+      row.append(result);
+      devices.append(row);
+    }
+    const sensorResults = new Map();
+    for (const [target, label] of Object.entries({
+        'sensor.soil': '토양 수분',
+        'sensor.air': '온습도',
+        'sensor.light': '조도',
+        'sensor.water': '물통 수위'
+      })) {
+      const row = document.createElement('p'),
+        result = document.createElement('span');
+      row.append(label + ' ');
+      for (const value of [false, true]) {
+        const button = document.createElement('button');
+        button.textContent = value ? '재개' : '중지';
+        button.onclick = async () => {
+          try {
+            const response = await fetch('/api/sensors', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                target,
+                value
+              })
+            });
+            const reply = await response.json();
+            if (!response.ok) throw Error(reply.error || '요청 실패');
+            result.dataset.id = reply.id;
+            result.dataset.status = '';
+            result.textContent = '응답 대기';
+            await refresh();
+          } catch (error) {
+            result.textContent = error.message
+          }
+        };
+        row.append(button);
+      }
+      row.append(result);
+      sampling.append(row);
+      sensorResults.set(target, result);
+    }
+    // 명령 ID가 같은 응답만 해당 버튼 옆에 표시한다.
+    function replyText(reply) {
+      const reason = {
+        'pulse-end': '급수 종료',
+        'low-water-stop': '수위 보호 정지',
+        'low-water': '수위 확인 필요',
+        'expired': '명령 만료',
+        'uno-unavailable': '아두이노 연결 확인 필요',
+        'over-max': '급수 시간 초과',
+        'ack-timeout': '장치 응답 시간 초과',
+        'pulse-end-timeout': '급수 종료 미확인',
+        'clock-or-ttl': '기기 시각 확인 필요',
+        'uno-reboot': '아두이노 재시작',
+        'pump-busy': '급수 진행 중'
+      };
+      if (Object.hasOwn(reason, reply.reason)) return reason[reply.reason];
+      if (reply.status === 'applied') return '적용됨';
+      return (reply.status === 'rejected' ? '거절' : '결과 미확인') + (reply.reason ? ' (' + reply.reason + ')' :
+        '');
+    }
+
+    function commandStatus(state, target, result) {
+      const cmd = state.commands[target];
+      if (!cmd) {
+        result.dataset.id = '';
+        result.dataset.status = '';
+        return '';
+      }
+      if (result.dataset.id !== cmd.id) {
+        result.dataset.id = cmd.id;
+        result.dataset.status = '';
+      }
+      const reply = state.replies?.[target] || state.ack;
+      if (reply.id === cmd.id) result.dataset.status = replyText(reply);
+      return result.dataset.status || (Date.parse(cmd.expiresAt) < Date.now() ? '응답 미확인' : '응답 대기');
+    }
+
+    function showReplies(state) {
+      for (const [target, result] of sensorResults) {
+        const status = commandStatus(state, target, result);
+        result.textContent = status ? ' ' + (state.commands[target].value ? '재개' : '중지') + ' · ' + status :
+          '';
+      }
+      for (const target in labels) {
+        const result = document.getElementById(target),
+          v = state.ack.outputs?.[target];
+        const status = commandStatus(state, target, result);
+        result.textContent = (state.telemetry.simulated ? '모의 출력 ' : '마지막 보고 ') + (v === true ? 'ON' : v ===
+            false ? 'OFF' : '미확인') +
+          (status ? ' · ' + status : '');
+        if (message.dataset.id && result.dataset.id === message.dataset.id) {
+          message.textContent = '';
+          delete message.dataset.id;
+        }
+      }
+    }
+    // 측정 중지, 수신 대기, 개별 값 누락을 구분한다.
+    function renderSensors(values, enabled) {
+      const cards = [];
+      for (const [key, label, unit, sensor] of [
+          ['soilRaw', '토양 수분', 'ADC', 'soil'],
+          ['temperatureC', '온도', '°C', 'temperature'],
+          ['humidityPct', '습도', '%', 'humidity'],
+          ['lightRaw', '조도', 'ADC', 'light'],
+          ['waterOk', '물통 수위', '', 'water']
+        ]) {
+        const card = document.createElement('div');
+        card.className = 'metric';
+        const reading = document.createElement('strong');
+        const value = values?.[key];
+        const stopped = enabled?.[sensor] === false;
+        const waiting = !stopped && values === null;
+        if (waiting) reading.className = 'waiting';
+        reading.textContent = stopped ? '중지' : waiting ? '측정 대기' : value == null ? '—' : key === 'waterOk' ?
+          (value ? '충분' : '부족') : String(value);
+        const suffix = document.createElement('small');
+        suffix.textContent = stopped || value == null ? '' : unit;
+        reading.append(suffix);
+        card.append(label, reading);
+        cards.push(card);
+      }
+      sensors.replaceChildren(...cards);
+    }
+    // 이전 값이 화면에 계속 남지 않도록 수신 시각에서 만료 시점을 계산한다.
+    const SENSOR_TTL_MS = 15000;
+    let sensorTimer, requestNumber = 0,
+      lastResponse = 0;
+
+    function remainingSensorTime(state, response) {
+      const sample = state.telemetry;
+      // 서버의 fresh는 제어 가능 여부까지 검사하므로 모의 측정은 수신 시각으로 구분한다.
+      if (!sample?.sensors || (!state.fresh && !sample.simulated)) return 0;
+      // 공개 게이트웨이가 시각을 제외한 경우 서버의 실측 판정을 따른다.
+      if (!sample.receivedAt) return state.fresh ? SENSOR_TTL_MS : 0;
+      const now = Date.now(),
+        serverTime = Date.parse(response.headers.get('Date'));
+      const clock = Math.abs(now - serverTime) > 2000 ? serverTime : now;
+      const age = clock - Date.parse(sample.receivedAt);
+      return Number.isFinite(age) ? Math.max(0, SENSOR_TTL_MS - Math.max(0, age)) : 0;
+    }
+    async function refresh() {
+      const request = ++requestNumber;
+      const status = document.querySelector('#status');
+      try {
+        const r = await fetch('/api/state', {
+          cache: 'no-store'
+        });
+        if (!r.ok) throw Error('Mobius 연결 확인 필요');
+        const s = await r.json();
+        if (request < lastResponse) return;
+        lastResponse = request;
+        const remaining = remainingSensorTime(s, r),
+          enabled = s.ack.sensorsEnabled;
+        const mode = (s.mode === 'auto' ? '자동' : '수동') + ' 모드 · ';
+        const extra = s.ack.origin === 'pi' && s.ack.status ? ' · ' + replyText(s.ack) : '';
+        const title = mode + (remaining ? (s.telemetry.simulated ? '모의 측정' : '15초 이내 실측') : '측정 대기') +
+          extra;
+        status.textContent = title;
+        clearTimeout(sensorTimer);
+        renderSensors(remaining ? s.telemetry.sensors : null, enabled);
+        // 같은 측정을 다시 조회해도 만료 시각을 연장하지 않는다. 조회가 멈춰도 값은 지운다.
+        if (remaining) sensorTimer = setTimeout(() => {
+          renderSensors(null, enabled);
+          if (status.textContent === title) status.textContent = mode + '측정 대기' + extra;
+        }, remaining);
+        showReplies(s);
+        for (const button of document.querySelectorAll('[data-mode]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.mode === s.mode));
+        }
+      } catch (e) {
+        if (request < lastResponse) return;
+        lastResponse = request;
+        status.textContent = e.message;
+      }
+    }
+    async function send(path, data) {
+      try {
+        const r = await fetch('/api/' + path, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        const j = await r.json();
+        message.dataset.id = j.id || '';
+        message.textContent = j.error || (j.id ? '서버가 명령을 접수했습니다' : '모드 변경됨');
+        await refresh();
+      } catch (e) {
+        delete message.dataset.id;
+        message.textContent = e.message
+      }
+    }
+    renderSensors(null);
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+
+  <section>
+    <h2>자동 제어 기준</h2>
+    <form id="ruleForm">
+      <fieldset disabled style="display:grid;gap:.5rem;border:0;padding:0">
+        <label>급수 시작 토양 ADC 이상 <input name="soilRaw" type="number" min="0" max="1023" required></label>
+        <label>환기 시작 온도 이상 (°C) <input name="temperatureC" type="number" min="0" max="50" required></label>
+        <label>환기 시작 습도 이상 (%) <input name="humidityPct" type="number" min="0" max="100" required></label>
+        <label>점등 시각 (한국시간 0–23시) <input name="lightOn" type="number" min="0" max="23" required></label>
+        <label>소등 시각 (한국시간 0–23시) <input name="lightOff" type="number" min="0" max="23" required></label>
+        <button>기준 저장</button>
+      </fieldset>
+      <output id="ruleStatus" aria-live="polite"></output>
+    </form>
+  </section>
+  <section aria-labelledby="daily-title">
+    <h2 id="daily-title">센서 추이와 하루 출력 기록</h2>
+    <label>조회 날짜 <input id="day" type="date"></label>
+    <div class="legend">
+      <span>센서 실측값</span>
+      <span class="stateKey">장치 출력</span>
+      <span class="mockKey">모의 출력</span>
+      <span class="limitKey">현재 기준</span>
+    </div>
+    <p id="dailyHelp">그래프 위에서 Ctrl + 휠 또는 두 손가락으로 확대·축소하고, 좌우로 끌어 시간을 이동하세요.<br>한국시간 · Mobius 저장 시각 기준입니다. 점은 센서 측정 시점, 빈 구간은 미확인 상태입니다.</p>
+    <div id="tracks"></div>
+    <output id="daily-note" aria-live="polite"></output>
+  </section>
+  <script>
+    // 한국 시간으로 하루를 선택하고 Mobius에 저장된 이력을 불러온다.
+    const dayInput = document.querySelector('#day'),
+      tracks = document.querySelector('#tracks'),
+      note = document.querySelector('#daily-note');
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Seoul'
+    }).format(new Date());
+    dayInput.value = today;
+    dayInput.max = today;
+    async function retrieve(path) {
+      const r = await fetch('/history' + path, {
+        headers: {
+          Accept: 'application/json'
+        },
+        cache: 'no-store'
+      });
+      if (!r.ok) throw Error('Mobius 조회 실패 (' + r.status + ')');
+      return r.json();
+    }
+
+    function compact(ms) {
+      return new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, '')
+    }
+    let rules;
+
+    function groups() {
+      return [
+        ['pump', '급수 펌프', `현재 기준 · 토양 ADC ${rules.soilRaw} 이상이고 수위가 충분할 때 급수`, [
+          ['soilRaw', '토양 수분', 'ADC', 0, 1023, rules.soilRaw],
+          ['waterOk', '물통 수위', '부족 / 충분', 0, 1, null]
+        ]],
+        ['fan', '환기 팬', `현재 기준 · 온도 ${rules.temperatureC}°C 또는 습도 ${rules.humidityPct}% 이상이면 환기`, [
+          ['temperatureC', '온도', '°C', 0, Math.max(40, rules.temperatureC), rules.temperatureC],
+          ['humidityPct', '습도', '%', 0, 100, rules.humidityPct]
+        ]],
+        ['led', '생장 조명', `현재 기준 · ${rules.lightOn}시 점등, ${rules.lightOff}시 소등 · 조도는 참고값`, [
+          ['lightRaw', '조도', 'ADC', 0, 1023, null]
+        ]]
+      ];
+    }
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    function shape(parent, type, attrs, label) {
+      const n = document.createElementNS(svgNS, type);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (label !== undefined) n.textContent = label;
+      parent.append(n);
+      return n;
+    }
+    const DAY = 86400000;
+    const MIN_SPAN = 10000;
+    const clockFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Seoul',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    const views = new Map();
+    let chartDay;
+
+    function clock(t) {
+      return t === chartDay + DAY ? '24:00:00' : clockFormat.format(t);
+    }
+
+    function outputRows(acks, device) {
+      return acks.map(({
+        t,
+        data
+      }) => {
+        const v = data.outputs?.[device];
+        const valid = typeof v === 'boolean' && (!data.status || data.status === 'applied');
+        return {
+          t,
+          v: valid ? Number(v) : null,
+          mock: data.simulated === true || data.origin === 'fake-uno'
+        };
+      });
+    }
+
+    function describe(chart, v) {
+      if (chart.key === 'waterOk') return v ? '충분' : '부족';
+      return v + ' ' + chart.unit;
+    }
+
+    function render(samples, acks, start) {
+      if (chartDay !== start) views.clear();
+      chartDay = start;
+      tracks.replaceChildren();
+      for (const [device, name, rule, series] of groups()) {
+        const heading = document.createElement('h3');
+        heading.textContent = name;
+        const hint = document.createElement('small');
+        hint.textContent = rule;
+        tracks.append(heading, hint);
+        const outputs = outputRows(acks, device);
+        for (const [key, label, unit, low, high, threshold] of series) {
+          const rows = samples.map(({
+            t,
+            data
+          }) => {
+            const v = data.sensors?.[key];
+            if (key === 'waterOk' && typeof v === 'boolean') return {
+              t,
+              v: Number(v)
+            };
+            return {
+              t,
+              v: Number.isFinite(v) ? v : null
+            };
+          });
+          const vals = rows.filter(r => r.v !== null).map(r => r.v);
+          if (!views.has(key)) views.set(key, {
+            start,
+            span: DAY
+          });
+          addChart({
+            key,
+            label,
+            unit,
+            threshold,
+            rows,
+            outputs,
+            name,
+            low: Math.min(low, ...vals),
+            high: Math.max(high, ...vals)
+          }, views.get(key));
+        }
+      }
+    }
+    // 연속 측정값은 직선으로 잇고 수위와 장치 출력은 계단형으로 그린다.
+    function drawSeries(svg, rows, plot, y, step, output) {
+      const {
+        start,
+        end,
+        x
+      } = plot;
+      const color = output ? '#70448c' : '#24756b';
+      const points = [];
+      const lines = ['', ''];
+      let prev = null;
+      for (const row of rows) {
+        if (row.v === null) {
+          prev = null;
+          continue
+        }
+        const connect = prev && (output ? prev.mock === row.mock : row.t - prev.t <= 15000);
+        if (connect && row.t >= start && prev.t <= end) {
+          const a = Math.max(prev.t, start),
+            b = Math.min(row.t, end);
+          const linear = t => y(prev.v + (row.v - prev.v) * (t - prev.t) / (row.t - prev.t || 1));
+          const path = step ?
+            'M' + x(a) + ' ' + y(prev.v) + ' H' + x(b) + (row.t <= end ? ' V' + y(row.v) : '') :
+            'M' + x(a) + ' ' + linear(a) + ' L' + x(b) + ' ' + linear(b);
+          lines[row.mock ? 1 : 0] += path;
+        }
+        if (row.t >= start && row.t <= end) points.push(row);
+        prev = row;
+        if (row.t > end) break;
+      }
+      for (const [i, d] of lines.entries()) {
+        if (d) shape(svg, 'path', {
+          d,
+          fill: 'none',
+          stroke: color,
+          'stroke-width': 2.3,
+          'stroke-dasharray': i ? '5 4' : 'none'
+        });
+      }
+      // Keep all records for hover, but draw dots only for sensor readings.
+      if (!output) {
+        let lastPixel = '';
+        for (const row of points) {
+          const pixel = Math.round(x(row.t)) + ',' + Math.round(y(row.v));
+          if (pixel === lastPixel) continue;
+          lastPixel = pixel;
+          shape(svg, 'circle', {
+            cx: x(row.t),
+            cy: y(row.v),
+            r: 2.3,
+            fill: color,
+            stroke: color,
+            'stroke-width': 1.3
+          });
+        }
+      }
+      return {
+        points,
+        visible: points.length > 0 || lines.some(Boolean)
+      };
+    }
+
+    function drawPlot(svg, chart, view) {
+      svg.replaceChildren();
+      const start = view.start,
+        end = start + view.span;
+      const width = Math.max(220, svg.clientWidth),
+        height = 200;
+      const left = 44,
+        right = width - 44,
+        top = 16,
+        bottom = height - 32;
+      const x = t => left + (t - start) / view.span * (right - left);
+      const y = v => bottom - (v - chart.low) / (chart.high - chart.low) * (bottom - top);
+      const outputY = v => v ? top + 17 : bottom - 17;
+      const plot = {
+        start,
+        end,
+        x,
+        y,
+        outputY,
+        left,
+        right,
+        top,
+        bottom,
+        width
+      };
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      const text = (xx, yy, s, anchor = 'middle', fill = '#456255') => shape(svg, 'text', {
+        x: xx,
+        y: yy,
+        'font-size': 12,
+        fill,
+        'text-anchor': anchor
+      }, s);
+      const grid = (x1, y1, x2, y2) => shape(svg, 'line', {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: '#e0e8df'
+      });
+      const ticks = width < 470 ? 2 : width < 740 ? 4 : 6;
+      for (let i = 0; i <= ticks; i++) {
+        const t = start + view.span * i / ticks;
+        grid(x(t), top, x(t), bottom);
+        text(x(t), height - 9, clock(Math.round(t / 1000) * 1000).slice(0, view.span === DAY ? 5 : 8));
+      }
+      const water = chart.key === 'waterOk';
+      for (const v of [chart.low, chart.high]) {
+        grid(left, y(v), right, y(v));
+        text(left - 8, y(v) + 4, water ? describe(chart, v) : v, 'end', '#166859');
+      }
+      for (const v of [0, 1]) text(right + 8, outputY(v) + 4, v ? '켜짐' : '꺼짐', 'start', '#70448c');
+      if (chart.threshold !== null) {
+        const yy = y(chart.threshold);
+        shape(svg, 'line', {
+          x1: left,
+          x2: right,
+          y1: yy,
+          y2: yy,
+          stroke: '#ba7836',
+          'stroke-dasharray': '5 4'
+        });
+        if (yy > top + 15 && yy < bottom - 15) text(left - 8, yy + 4, chart.threshold, 'end', '#955618');
+      }
+      const output = drawSeries(svg, chart.outputs, plot, outputY, true, true);
+      const sensor = drawSeries(svg, chart.rows, plot, y, water, false);
+      if (!sensor.visible && !output.visible) text((left + right) / 2, (top + bottom) / 2 + 4,
+        '이 구간에 기록 없음');
+      plot.points = [...sensor.points.map(row => ({
+        row,
+        py: y(row.v)
+      })), ...output.points.map(row => ({
+        row,
+        py: outputY(row.v),
+        output: true
+      }))];
+      plot.cursor = shape(svg, 'g', {
+        visibility: 'hidden'
+      });
+      plot.guide = shape(plot.cursor, 'line', {
+        y1: top,
+        y2: bottom,
+        stroke: '#36534b',
+        'stroke-dasharray': '3 3'
+      });
+      plot.marker = shape(plot.cursor, 'circle', {
+        r: 5,
+        fill: '#24756b',
+        stroke: '#fff',
+        'stroke-width': 2
+      });
+      return plot;
+    }
+
+    function showReading(chart, plot, tip, px, py) {
+      const {
+        x,
+        left,
+        right,
+        start,
+        end
+      } = plot;
+      let closest = null,
+        distance = 17;
+      for (const p of plot.points) {
+        const dx = Math.abs(x(p.row.t) - px);
+        if (dx > 17) continue;
+        const score = dx + Math.min(11, Math.abs(p.py - py) * .17);
+        if (score <= distance) {
+          distance = score;
+          closest = p
+        }
+      }
+      const at = closest?.row.t ?? Math.round(start + (px - left) / (right - left) * (end - start));
+      const sensorPoint = closest?.output ? null : closest;
+      const reading = sensorPoint?.row ?? chart.rows.findLast(r => r.t === at);
+      const last = chart.outputs.findLast(r => r.t <= at);
+      const next = chart.outputs.find(r => r.t > at);
+      const known = last?.v != null && (last.t === at || (next?.v != null && last.mock === next.mock));
+      const state = closest?.output ? closest.row : known ? last : null;
+      tip.querySelector('time').textContent = clock(at);
+      tip.querySelector('b').textContent = reading?.v != null ? describe(chart, Number(reading.v.toFixed(
+        2))) : '—';
+      tip.querySelector('.deviceName').textContent = chart.name + (state?.mock ? ' (모의)' : '');
+      const badge = tip.querySelector('strong');
+      badge.dataset.state = state ? (state.v ? 'on' : 'off') : 'unknown';
+      badge.textContent = state ? (state.v ? '켜짐' : '꺼짐') : '미확인';
+      plot.guide.setAttribute('x1', x(at));
+      plot.guide.setAttribute('x2', x(at));
+      plot.cursor.setAttribute('visibility', 'visible');
+      plot.marker.setAttribute('visibility', sensorPoint ? 'inherit' : 'hidden');
+      if (sensorPoint) {
+        plot.marker.setAttribute('cx', x(at));
+        plot.marker.setAttribute('cy', sensorPoint.py);
+      }
+      tip.hidden = false;
+      const anchor = x(at);
+      const limit = tip.parentElement.clientWidth - tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(limit, anchor + 14 > limit ? anchor - tip.offsetWidth - 14 :
+        anchor + 14)) + 'px';
+    }
+    let activeTip;
+
+    function hideTip() {
+      if (!activeTip) return;
+      activeTip.tip.hidden = true;
+      activeTip.cursor.setAttribute('visibility', 'hidden');
+      activeTip = null;
+    }
+    document.addEventListener('pointerdown', hideTip);
+    // 그래프 확대·축소와 시점별 값 조회
+    function addChart(chart, view) {
+      const box = document.createElement('div');
+      box.className = 'chart';
+      const title = document.createElement('div');
+      title.className = 'chartTitle';
+      const label = document.createElement('b');
+      label.textContent = chart.label + (chart.key === 'waterOk' ? '' : ' (' + chart.unit + ')');
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.textContent = '하루 전체';
+      reset.setAttribute('aria-label', chart.label + ' 하루 전체 보기');
+      title.append(label, reset);
+      box.append(title);
+      tracks.append(box);
+      const svg = shape(box, 'svg', {
+        role: 'img',
+        tabindex: 0,
+        'aria-label': chart.label + ' 및 ' + chart.name + ' 출력',
+        'aria-describedby': 'dailyHelp'
+      });
+      const tip = document.createElement('div');
+      tip.className = 'chartTip';
+      tip.innerHTML =
+        '<time></time><div><span></span><b></b></div><div><span class="deviceName"></span><strong></strong></div>';
+      tip.querySelector('span').textContent = chart.label;
+      tip.hidden = true;
+      box.append(tip);
+      let plot, frame = 0;
+
+      function redraw() {
+        frame = 0;
+        if (!box.isConnected) return;
+        if (activeTip?.tip === tip) hideTip();
+        reset.hidden = view.span === DAY;
+        plot = drawPlot(svg, chart, view);
+      }
+
+      function setView(start, span) {
+        view.span = span;
+        view.start = Math.max(chartDay, Math.min(chartDay + DAY - span, start));
+        if (!frame) frame = requestAnimationFrame(redraw);
+      }
+
+      function ratio(clientX) {
+        const rect = svg.getBoundingClientRect();
+        const px = (clientX - rect.left) * plot.width / rect.width;
+        return Math.max(0, Math.min(1, (px - plot.left) / (plot.right - plot.left)));
+      }
+
+      function scaleAt(anchor, fraction, desiredSpan) {
+        const span = Math.min(DAY, Math.max(MIN_SPAN, desiredSpan));
+        setView(anchor - fraction * span, span);
+      }
+
+      function resetView() {
+        setView(chartDay, DAY)
+      }
+      reset.onclick = resetView;
+      svg.ondblclick = resetView;
+      svg.addEventListener('wheel', event => {
+        if (!event.ctrlKey) return;
+        event.preventDefault();
+        const amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg
+          .clientHeight : 1);
+        const factor = Math.exp(Math.max(-1, Math.min(1, amount * .004)));
+        const fraction = ratio(event.clientX);
+        scaleAt(view.start + fraction * view.span, fraction, view.span * factor);
+      }, {
+        passive: false
+      });
+      svg.onkeydown = event => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        switch (event.key) {
+          case '+':
+          case '=':
+            scaleAt(view.start + view.span / 2, .5, view.span / 2);
+            break;
+          case '-':
+            scaleAt(view.start + view.span / 2, .5, view.span * 2);
+            break;
+          case 'ArrowRight':
+            setView(view.start + view.span / 4, view.span);
+            break;
+          case 'ArrowLeft':
+            setView(view.start - view.span / 4, view.span);
+            break;
+          case 'Home':
+            resetView();
+            break;
+          default:
+            return;
+        }
+        event.preventDefault();
+      };
+      const pointers = new Map();
+      let gesture = null;
+
+      function beginGesture() {
+        const [first, second] = pointers.values();
+        if (!first) {
+          gesture = null;
+          return
+        }
+        const center = second ? (first.x + second.x) / 2 : first.x;
+        gesture = {
+          start: view.start,
+          span: view.span,
+          x: first.x,
+          y: first.y,
+          anchor: view.start + ratio(center) * view.span,
+          distance: second ? Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)) : 0,
+          moved: Boolean(second)
+        };
+      }
+
+      function inspect(event) {
+        const rect = svg.getBoundingClientRect();
+        const px = (event.clientX - rect.left) * plot.width / rect.width;
+        if (px < plot.left - 5 || px > plot.right + 5) {
+          hideTip();
+          return
+        }
+        if (activeTip?.tip !== tip) hideTip();
+        showReading(chart, plot, tip, Math.max(plot.left, Math.min(plot.right, px)), event.clientY - rect
+          .top);
+        activeTip = {
+          tip,
+          cursor: plot.cursor
+        };
+      }
+      svg.onpointerdown = event => {
+        if (event.button !== 0) return;
+        svg.setPointerCapture(event.pointerId);
+        pointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY
+        });
+        beginGesture();
+      };
+      svg.onpointermove = event => {
+        if (!pointers.has(event.pointerId)) {
+          if (event.pointerType === 'mouse' && !pointers.size) inspect(event);
+          return;
+        }
+        pointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY
+        });
+        const [first, second] = pointers.values();
+        if (second) {
+          const distance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+          scaleAt(gesture.anchor, ratio((first.x + second.x) / 2), gesture.span * gesture.distance /
+            distance);
+        } else if (Math.hypot(first.x - gesture.x, first.y - gesture.y) > 4 || gesture.moved) {
+          gesture.moved = true;
+          if (view.span === DAY) return;
+          svg.setAttribute('data-dragging', '');
+          const shift = (first.x - gesture.x) * gesture.span / (plot.right - plot.left);
+          setView(gesture.start - shift, gesture.span);
+        }
+      };
+
+      function endGesture(event) {
+        if (!pointers.delete(event.pointerId)) return;
+        svg.removeAttribute('data-dragging');
+        if (event.type === 'pointerup' && !gesture.moved) inspect(event);
+        beginGesture();
+        if (gesture) gesture.moved = true;
+      }
+      svg.onpointerup = endGesture;
+      svg.onpointercancel = endGesture;
+      svg.onlostpointercapture = endGesture;
+      svg.onpointerleave = event => {
+        if (event.pointerType === 'mouse') hideTip()
+      };
+      // Preserve one-finger page scrolling while keeping a pinch inside this plot.
+      svg.addEventListener('touchmove', event => {
+        if (event.targetTouches.length >= 2 && event.cancelable) event.preventDefault();
+      }, {
+        passive: false
+      });
+      redraw();
+      box.redraw = redraw;
+    }
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        for (const box of tracks.querySelectorAll('.chart')) box.redraw();
+      }, 100);
+    });
+    // 시각으로 조회한 목록에서 최대 8건씩 병렬로 읽는다.
+    async function history(container, start, end) {
+      const base = '/Mobius/bean-farm/' + container;
+      const result = await retrieve(base + '?fu=1&ty=4&cra=' + compact(start - 1000) + '&crb=' + compact(
+        end) + '&lim=1000');
+      const refs = result['m2m:uril'];
+      if (!Array.isArray(refs)) throw Error('기록 목록 형식 오류');
+      const rows = [];
+      for (let i = 0; i < refs.length; i += 8) {
+        await Promise.all(refs.slice(i, i + 8).map(async ref => {
+          const path = '/' + ref.replace(/^\/+/, '');
+          if (!path.startsWith(base + '/')) return;
+          const item = (await retrieve(path))['m2m:cin'];
+          const t = Date.parse(item.ct.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)$/,
+            '$1-$2-$3T$4:$5:$6Z'));
+          if (t >= start && t < end) rows.push({
+            t,
+            path,
+            data: typeof item.con === 'string' ? JSON.parse(item.con) : item.con
+          });
+        }));
+      }
+      return {
+        rows: rows.sort((a, b) => a.t - b.t || a.path.localeCompare(b.path)),
+        limited: refs.length >= 1000
+      };
+    }
+    let generation = 0;
+    async function loadDay() {
+      const current = ++generation;
+      if (!dayInput.value) return;
+      const start = Date.parse(dayInput.value + 'T00:00:00+09:00');
+      note.textContent = '기록 조회 중…';
+      try {
+        const [telemetry, ack] = await Promise.all(['telemetry', 'acknowledgements'].map(c => history(c,
+          start, start + 86400000)));
+        if (current !== generation) return;
+        const real = telemetry.rows.filter(r => r.data?.simulated === false);
+        render(real, ack.rows, start);
+        note.textContent = '실측 ' + real.length + '건 · 출력 응답 ' + ack.rows.length + '건' + (telemetry
+          .limited || ack.limited ? ' · 종류별 최대 1,000건 표시' : '');
+      } catch (e) {
+        if (current === generation) {
+          render([], [], start);
+          note.textContent = '조회 오류 · ' + e.message
+        }
+      }
+    }
+    // 자동 제어 기준을 읽고, 변경값은 서버가 확인한 뒤 화면에 반영한다.
+    const form = document.querySelector('#ruleForm'),
+      fields = form.querySelector('fieldset'),
+      feedback = document.querySelector('#ruleStatus');
+    async function setupRules() {
+      try {
+        const response = await fetch('/api/settings');
+        if (!response.ok) throw Error('설정 조회 실패');
+        rules = await response.json();
+        for (const [key, value] of Object.entries(rules)) form.elements[key].value = value;
+        fields.disabled = false;
+        loadDay();
+      } catch (e) {
+        feedback.textContent = e.message;
+      }
+    }
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const values = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, Number(v)]));
+      fields.disabled = true;
+      try {
+        const response = await fetch('/api/settings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(values)
+        });
+        const result = await response.json();
+        if (!response.ok) throw Error(result.error || '저장 실패');
+        rules = result;
+        feedback.textContent = '저장했습니다. 다음 실측부터 적용합니다.';
+        loadDay();
+      } catch (e) {
+        feedback.textContent = e.message;
+      } finally {
+        fields.disabled = false;
+      }
+    };
+    setupRules();
+    dayInput.onchange = () => rules && loadDay();
+    setInterval(() => {
+      if (rules && !document.hidden && dayInput.value === today) loadDay()
+    }, 60000);
+  </script>
+</main>
+</html>

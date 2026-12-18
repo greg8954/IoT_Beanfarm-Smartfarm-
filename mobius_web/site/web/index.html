@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f1f3eb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://ntfy.sh; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>강낭콩팜 · 대시보드 연결</title>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="icon" href="./leaf.svg">
+  <script src="./link.js?v=3" defer></script>
+</head>
+<body>
+<main>
+  <header><img src="./leaf.svg" width="34" height="34" alt="">강낭콩팜</header>
+  <section>
+    <svg class="field" viewBox="0 0 480 166" aria-hidden="true">
+      <circle cx="364" cy="86" r="47" fill="#fad890"/>
+      <path d="M0 104Q89 55 203 106T480 88V166H0Z" fill="#c1d9aa"/>
+      <path d="M0 137Q166 162 303 117T480 128V166H0Z" fill="#75a576"/>
+      <path d="M0 126 Q129 90 276 139T480 141V167H0Z" fill="#316c50"/>
+      <path d="M240 152Q250 83 204 71M241 123Q242 83 281 62" fill="none" stroke="#1a5038" stroke-width="7" stroke-linecap="round"/>
+      <path d="M238 96Q189 106 165 52Q229 44 238 96Z" fill="#1c684b"/>
+      <path d="M241 86Q243 25 316 22Q301 88 241 86Z" fill="#488c56"/>
+      <path d="M197 70L229 91M250 78L289 46" fill="none" stroke="#e5edb2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M142 166Q237 120 338 166Z" fill="#174631"/>
+    </svg>
+    <div class="body">
+      <div role="status" aria-live="polite">
+        <h1 id="title">대시보드에 연결 중입니다</h1>
+        <p id="detail">서버의 현재 Wi-Fi 주소를 확인하고 있어요.</p>
+      </div>
+      <div id="progress" aria-hidden="true"></div>
+      <a id="open" hidden rel="noreferrer">대시보드 열기</a>
+      <form id="recovery" hidden autocomplete="off">
+        <div id="entry" hidden>
+          <label for="join">공유 링크 또는 접속 코드</label>
+          <input id="join" type="text" placeholder="여기에 붙여 넣어 주세요" maxlength="512" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off">
+          <p role="alert" id="hint"></p>
+        </div>
+        <button type="submit" id="retry" hidden>다시 확인</button>
+        <button type="button" id="alternative" hidden>기존 공유 코드로 연결</button>
+      </form>
+      <noscript>주소를 확인하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+    </div>
+  </section>
+  <footer>서버 PC와 통신할 수 있는 Wi-Fi에 연결해 주세요.</footer>
+</main>
+</body>
+</html>
